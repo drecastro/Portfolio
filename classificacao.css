@@ -1,0 +1,3 @@
+.product-edit-tabs{margin:12px 0}.classification-actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.classification-demo [hidden]{display:none!important}.classification-demo [data-result]{margin-top:12px}[data-panel=lote] input[type=checkbox]{min-height:0;width:18px;height:18px;accent-color:var(--accent,#0b7880)}[data-panel=lote] .tablewrap{margin:8px 0}
+
+@media(max-width:580px){.catalog-import-controls{grid-template-columns:repeat(2,minmax(0,1fr))}.catalog-units{grid-column:1/-1;justify-self:end}}
