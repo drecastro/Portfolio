@@ -45,7 +45,15 @@ window.demoStorage = {
     {section:'Inventário e contagem',title:'Como abrir e acompanhar a contagem?',steps:['Selecione setor e categoria a partir da base atualizada. Abra o inventário e libere os operadores.','Pesquise o produto, confira andar e setor e informe a quantidade. Registros repetidos podem representar locais distintos.','Compare saldo em sistema e saldo físico. Zero registrado e item pendente são estados diferentes.']},
     {section:'Conferência e relatórios',title:'Como conferir, assinar e finalizar?',steps:['Bloqueie novos lançamentos para revisar o consolidado e os registros da equipe.','Confira a prévia dos documentos e reúna as assinaturas internas antes de finalizar. Consulte o exemplo encerrado no Histórico.','Exporte Lançamentos e Estoque Consolidado em PDF ou Excel. Em Exportar para Walleg, a segunda leitura ajuda a conferir o saldo antes da atualização do ERP.']}
   ];
-  let signedIn=true;
+  let signedIn=false;
+  const themeKey='inventario-pro-demo-theme';
+  const validThemes=['light','dark','system'];
+  let settings={};
+  try {
+    const theme=localStorage.getItem(themeKey);
+    if(validThemes.includes(theme)){settings.theme=theme;window.demoStorage.setItem('inventory-login-theme',theme);}
+  } catch {}
+
   const reply=(data,status=200)=>Promise.resolve(new Response(JSON.stringify(status===200?{data}:{error:{code:'demo_unavailable',message:data}}),{status,headers:{'Content-Type':'application/json'}}));
   window.demoFetch = (_url,options={})=>{
     const q=JSON.parse(options.body||'{}');
@@ -65,7 +73,17 @@ window.demoStorage = {
         return reply({active:inventory,latest:null,reports_ready:false,progress:{counted,total,percent:Math.round(counted/total*100)}});
       }
       case 'list_catalog_classifications':return reply({sectors:[{code:'M',name:'Moveleiro'}],categories:[]});
-      case 'get_profile_preferences':return reply({settings:{}});
+      case 'get_profile_preferences':return reply({settings});
+      case 'save_profile_preferences': {
+        const theme=q.settings?.theme;
+        settings=q.reset?{}:{...settings,...q.settings};
+        if(!validThemes.includes(settings.theme))delete settings.theme;
+        try {
+          if(q.reset)localStorage.removeItem(themeKey);
+          else if(validThemes.includes(theme))localStorage.setItem(themeKey,theme);
+        } catch {}
+        return reply({settings});
+      }
       case 'list_inventory_history':return reply({inventories:[history]});
       case 'walleg_devices_list':return reply({devices:[{id:'demo',name:'Conector simulado'}]});
       case 'walleg_export_preview':return reply({catalog_sector:'M',catalog_category_id:null,sector:'Moveleiro',rows:products.slice(0,3).map((p,i)=>({code:p.code,reference:'DEMO-'+p.id,description:p.name,base:p.system_balance,physical:[29.5,0,24][i]}))});
